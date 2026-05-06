@@ -1,0 +1,34 @@
+services:
+
+  # ── The dev container itself ──────────────────────────────────────────────
+  app:
+    image: mcr.microsoft.com/devcontainers/dotnet:1-9.0-bookworm
+
+    # Mount the workspace into the container (live editing — no rebuild needed)
+    volumes:
+      - ../..:/workspaces:cached
+
+    # Keep the container alive while VS Code is connected
+    command: sleep infinity
+
+    # 'cache' hostname below resolves automatically inside this container
+    depends_on:
+      cache:
+        condition: service_healthy
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # 'cache' is the service name below — Docker Compose sets it as the hostname
+      Redis__ConnectionString: "cache:6379"
+
+  # ── Redis 7 ───────────────────────────────────────────────────────────────
+  cache:
+    image: public.ecr.aws/docker/library/redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"            # Expose to host so you can connect with RedisInsight or redis-cli
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5

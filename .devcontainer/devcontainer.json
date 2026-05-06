@@ -1,0 +1,42 @@
+{
+    "name": "WeatherService + Redis",
+
+    // Switch from 'image' to Docker Compose
+    "dockerComposeFile": "docker-compose.yml",
+
+    // The service VS Code should attach to
+    "service": "app",
+
+    // Where the repo lives inside the 'app' container
+    "workspaceFolder": "/workspaces/demo3-compose",
+
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+    },
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-dotnettools.csharp",
+                "ms-dotnettools.csdevkit",
+                "redis.redis-for-vscode",           // Redis extension — connects to the cache container
+                "ms-azuretools.vscode-docker",
+                "humao.rest-client"
+            ],
+            "settings": {
+                "editor.formatOnSave": true
+            }
+        }
+    },
+
+    // Forward app port AND Redis port (so you can use RedisInsight or redis-cli from your host)
+    "forwardPorts": [8080, 6379],
+    "portsAttributes": {
+        "8080": { "label": "WeatherService API", "onAutoForward": "openBrowser" },
+        "6379": { "label": "Redis" }
+    },
+
+    "postCreateCommand": "dotnet restore WeatherService/WeatherService.csproj",
+    "postStartCommand": "echo '✅ Stack ready. cd WeatherService && dotnet run'"
+}
